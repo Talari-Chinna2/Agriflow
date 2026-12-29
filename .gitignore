@@ -11,14 +11,10 @@ backend/serviceAccountKey.json
 *serviceAccount*.json
 *credentials*.json
 
-# Uploaded proof files (local storage replacement)
+# Uploaded proof files (local storage)
 backend/uploads/
 
-# Legacy Python artifacts
-backend/.venv/
-__pycache__/
-*.py[cod]
-.pytest_cache/
+# Local seed backup data
 backend/data/
 
 # IDE & OS

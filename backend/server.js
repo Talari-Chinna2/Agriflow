@@ -1,6 +1,5 @@
 /**
  * MangoFlow (AgriFlow) Express + Socket.IO + MongoDB Server
- * Replaces Python Flask + Firebase Auth/Firestore.
  */
 
 const path = require("path");
