@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Facility Operator Dashboard — MangoFlow</title>
+  <link rel="stylesheet" href="/css/design-system.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body data-role="facility_operator">
+  <div class="dash-layout">
+    <aside id="dash-sidebar" class="sidebar" aria-label="Facility Operator navigation">
+      <a href="/" class="sidebar-brand">
+        <span class="brand-mark" aria-hidden="true">🥭</span>
+        <span>Mango<span style="color:var(--mango-400);">Flow</span></span>
+      </a>
+      <div class="sidebar-role-chip">🏭 Facility Portal</div>
+      <nav class="sidebar-nav">
+        <button type="button" class="side-link active" data-section="overview">
+          <span>Dashboard Overview</span>
+        </button>
+        <button type="button" class="side-link" data-section="facility-profile">
+          <span>Facilities, Capacity &amp; Slots</span>
+          <span class="side-phase-tag" style="background:var(--green-700);color:var(--white);">Live</span>
+        </button>
+        <button type="button" class="side-link" data-section="procurement">
+          <span>Procurement &amp; Matches</span>
+          <span class="side-phase-tag" style="background:var(--green-700);color:var(--white);">Live</span>
+        </button>
+        <button type="button" class="side-link" data-section="bookings">
+          <span>Incoming Bookings</span>
+          <span class="side-phase-tag" style="background:var(--green-700);color:var(--white);">Live</span>
+        </button>
+        <button type="button" class="side-link" data-section="account">
+          <span>Account &amp; Language</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-outline btn-sm btn-block" data-action="logout" style="color:var(--white);border-color:rgba(255,255,255,0.28);background:transparent;">
+          Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div id="dash-error" class="alert hidden" role="alert"></div>
+      <div id="dash-loading" class="loading-state">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Verifying session and loading Facility Dashboard...</span>
+      </div>
+
+      <div id="dash-content" class="hidden">
+        <header class="dash-topbar">
+          <div>
+            <h1>Welcome, <span id="user-display-name">Operator</span></h1>
+            <p>
+              <span id="user-role-badge" class="badge badge-green">Facility Operator</span>
+              &nbsp;
+              <span id="verification-badge-slot"></span>
+              &nbsp;
+              <span id="data-mode-badge" class="badge badge-slate"></span>
+            </p>
+          </div>
+          <div class="topbar-controls">
+            <button id="mobile-menu-btn" type="button" class="btn btn-outline btn-sm mobile-menu-btn">Menu</button>
+            <div class="lang-toggle" role="group" aria-label="Language switch">
+              <button type="button" class="lang-btn active" data-lang="en">EN</button>
+              <button type="button" class="lang-btn" data-lang="te">తెలుగు</button>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" data-action="logout" data-i18n="btn_sign_out">Sign Out</button>
+          </div>
+        </header>
+
+        <section data-section-panel="overview">
+          <div class="mango-hero-card">
+            <div>
+              <h2>🏭 Facility Operations &amp; Verification Status</h2>
+              <p>Supports Processing Factories, Warehouses, Cold Storage Facilities, and Agricultural Procurement Centres. Only admin-verified facilities display the Verified recommendation label to farmers.</p>
+            </div>
+            <span class="badge badge-mango" style="font-size:0.84rem;padding:8px 14px;">Phase 1 Verified</span>
+          </div>
+
+          <div id="kpi-grid" class="kpi-grid"></div>
+
+          <div class="dash-grid">
+            <div>
+              <div class="panel">
+                <div class="panel-header">
+                  <h3>Registered Facility Summary</h3>
+                  <span class="badge badge-blue">4 Types Supported</span>
+                </div>
+                <div id="role-profile-summary" style="font-size:0.92rem;color:var(--slate-700);"></div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h3>Recent Account Activity (Audit Trail)</h3>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Action</th>
+                        <th>Details</th>
+                        <th>Role</th>
+                        <th>Timestamp</th>
+                      </tr>
+                    </thead>
+                    <tbody id="audit-log-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Implementation Roadmap</h3>
+              </div>
+              <div id="phase-roadmap-list" class="roadmap-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section data-section-panel="facility-profile" class="hidden">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Your Registered Facilities</h3>
+              <button id="new-facility-btn" type="button" class="btn btn-mango btn-sm">+ Register New Facility</button>
+            </div>
+            <div id="operator-facilities-grid" class="entity-grid"></div>
+          </div>
+
+          <div class="dash-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h3 id="fac-form-mode">Facility Details &amp; Crop Compatibility</h3>
+                <span class="badge badge-green">Live</span>
+              </div>
+              <div id="fac-alert" class="alert hidden" role="alert"></div>
+              <form id="facility-editor-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="fac-name">Facility Name</label>
+                    <input id="fac-name" type="text" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="fac-type">Facility Type</label>
+                    <select id="fac-type" class="form-control">
+                      <option value="processing_factory">Processing Factory</option>
+                      <option value="warehouse">Warehouse</option>
+                      <option value="cold_storage">Cold Storage Facility</option>
+                      <option value="procurement_centre">Agricultural Procurement Centre</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="fac-address">Full Address</label>
+                  <input id="fac-address" type="text" class="form-control" required />
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="fac-district">District</label>
+                    <input id="fac-district" type="text" class="form-control" />
+                  </div>
+                  <div class="form-group">
+                    <label for="fac-state">State</label>
+                    <input id="fac-state" type="text" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="fac-phone">Contact Phone</label>
+                    <input id="fac-phone" type="tel" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="fac-email">Contact Email (Optional)</label>
+                    <input id="fac-email" type="email" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="fac-hours">Operating Hours</label>
+                    <input id="fac-hours" type="text" class="form-control" placeholder="e.g., 06:00 - 22:00" />
+                  </div>
+                  <div class="form-group">
+                    <label for="fac-wait">Avg Waiting Time (Minutes)</label>
+                    <input id="fac-wait" type="number" min="0" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="fac-total-cap">Total Capacity (Tonnes)</label>
+                    <input id="fac-total-cap" type="number" step="0.1" min="0" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="fac-avail-cap">Available Capacity (Tonnes)</label>
+                    <input id="fac-avail-cap" type="number" step="0.1" min="0" class="form-control" required />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label>Accepted Crops (Compatibility Is Mandatory)</label>
+                  <div id="fac-crops-checks" class="check-grid"></div>
+                </div>
+                <div class="form-group">
+                  <label>Accepted Mango Varieties</label>
+                  <div id="fac-varieties-checks" class="check-grid"></div>
+                </div>
+
+                <div class="form-group">
+                  <label>Estimated Standard Tariff (INR per Tonne)</label>
+                  <div class="form-row">
+                    <div><input id="fac-chg-handling" type="number" min="0" class="form-control" placeholder="Handling / t" /><div class="form-hint">Handling ₹/t</div></div>
+                    <div><input id="fac-chg-processing" type="number" min="0" class="form-control" placeholder="Processing / t" /><div class="form-hint">Processing ₹/t</div></div>
+                    <div><input id="fac-chg-storage" type="number" min="0" class="form-control" placeholder="Storage / t / day" /><div class="form-hint">Storage ₹/t/day</div></div>
+                    <div><input id="fac-chg-other" type="number" min="0" class="form-control" placeholder="Other / t" /><div class="form-hint">Other ₹/t</div></div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label>Facility GPS Coordinates</label>
+                  <div class="gps-row">
+                    <input id="fac-lat" type="number" step="0.000001" class="form-control" placeholder="Latitude" />
+                    <input id="fac-lng" type="number" step="0.000001" class="form-control" placeholder="Longitude" />
+                    <button id="fac-gps-btn" type="button" class="btn btn-mango">📍 Use GPS</button>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="fac-notes">Quality &amp; Handling Requirements</label>
+                  <input id="fac-notes" type="text" class="form-control" placeholder="e.g., Plastic crates required, weighbridge at Gate 2" />
+                </div>
+
+                <button id="fac-save-btn" type="submit" class="btn btn-primary">Save Facility Details</button>
+              </form>
+            </div>
+
+            <div>
+              <div class="panel">
+                <div class="panel-header">
+                  <h3>Quick Capacity Update</h3>
+                  <span class="badge badge-mango">Never Negative</span>
+                </div>
+                <form id="quick-capacity-form">
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="qc-total">Total (t)</label>
+                      <input id="qc-total" type="number" step="0.1" min="0" class="form-control" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="qc-avail">Available (t)</label>
+                      <input id="qc-avail" type="number" step="0.1" min="0" class="form-control" required />
+                    </div>
+                  </div>
+                  <p class="form-hint" style="margin-top:-6px;margin-bottom:10px;">Last updated: <strong id="qc-last-updated">—</strong></p>
+                  <button id="qc-save-btn" type="submit" class="btn btn-primary btn-sm">Update Capacity</button>
+                </form>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h3>Publish Delivery Slot</h3>
+                </div>
+                <div id="slot-alert" class="alert hidden" role="alert"></div>
+                <form id="slot-create-form">
+                  <div class="form-group">
+                    <label for="slot-date">Slot Date</label>
+                    <input id="slot-date" type="date" class="form-control" required />
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="slot-start">Start Time</label>
+                      <input id="slot-start" type="time" class="form-control" value="08:00" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="slot-end">End Time</label>
+                      <input id="slot-end" type="time" class="form-control" value="12:00" required />
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="slot-cap">Slot Capacity (t)</label>
+                      <input id="slot-cap" type="number" step="0.1" min="0.1" class="form-control" value="15" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="slot-notes">Bay / Notes</label>
+                      <input id="slot-notes" type="text" class="form-control" placeholder="e.g., Gate 2 pulp bay" />
+                    </div>
+                  </div>
+                  <button id="slot-save-btn" type="submit" class="btn btn-mango btn-sm">Publish Slot</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Published Delivery Slots (Selected Facility)</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Time Window</th>
+                    <th>Available / Max</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="facility-slots-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section data-section-panel="procurement" class="hidden">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Publish Crop Procurement Requirement</h3>
+              <span class="badge badge-green">Two-Way Matching Live</span>
+            </div>
+            <div id="proc-alert" class="alert hidden" role="alert"></div>
+            <form id="proc-create-form">
+              <div class="form-row">
+                <div class="form-group"><label for="proc-fac-select">Facility</label><select id="proc-fac-select" class="form-control" required></select></div>
+                <div class="form-group"><label for="proc-crop">Crop</label><select id="proc-crop" class="form-control">
+                  <option value="mango">Mango</option><option value="banana">Banana</option><option value="tomato">Tomato</option><option value="onion">Onion</option><option value="chilli">Chilli</option><option value="paddy">Paddy</option><option value="wheat">Wheat</option><option value="maize">Maize</option>
+                </select></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label for="proc-variety">Variety (e.g., Totapuri)</label><input id="proc-variety" type="text" class="form-control" placeholder="Totapuri" /></div>
+                <div class="form-group"><label for="proc-qty">Required Qty (Tonnes)</label><input id="proc-qty" type="number" step="0.1" min="0.1" class="form-control" value="30" required /></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label for="proc-pmin">Expected Min ₹/t</label><input id="proc-pmin" type="number" min="0" class="form-control" value="18000" /></div>
+                <div class="form-group"><label for="proc-pmax">Expected Max ₹/t</label><input id="proc-pmax" type="number" min="0" class="form-control" value="22000" /></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label for="proc-date">Delivery By Date</label><input id="proc-date" type="date" class="form-control" required /></div>
+                <div class="form-group"><label for="proc-notes">Notes</label><input id="proc-notes" type="text" class="form-control" placeholder="Grade, crate or pulping specs" /></div>
+              </div>
+              <button id="proc-save-btn" type="submit" class="btn btn-primary">Publish &amp; Find Matching Farmers</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h3>Active Procurement Requirements</h3></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Facility</th><th>Need</th><th>Price Range</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="op-requirements-body"></tbody>
+            </table></div>
+            <div id="op-matched-farmers-box"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h3>Sent Procurement Offers</h3></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Farmer Lot</th><th>Offered Qty</th><th>Price/t</th><th>Status</th></tr></thead>
+              <tbody id="op-offers-body"></tbody>
+            </table></div>
+          </div>
+        </section>
+
+        <section data-section-panel="bookings" class="hidden">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Incoming Facility Bookings</h3>
+              <span class="badge badge-green">Live</span>
+            </div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Ref</th><th>Farmer &amp; Facility</th><th>Load &amp; Slot</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="op-bookings-body"></tbody>
+            </table></div>
+          </div>
+        </section>
+
+        <section data-section-panel="account" class="hidden">
+          <div class="panel" style="max-width:680px;">
+            <div class="panel-header">
+              <h3 data-i18n="account_section_title">Account Profile &amp; Language</h3>
+              <span class="badge badge-green">Live</span>
+            </div>
+            <div id="account-alert" class="alert hidden" role="alert"></div>
+            <form id="account-profile-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="acct-name">Operator Name</label>
+                  <input id="acct-name" type="text" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label for="acct-email">Email (Read-Only)</label>
+                  <input id="acct-email" type="email" class="form-control" disabled />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="acct-phone">Mobile Number</label>
+                  <input id="acct-phone" type="tel" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label for="acct-lang">Preferred Language</label>
+                  <select id="acct-lang" class="form-control">
+                    <option value="en">English</option>
+                    <option value="te">తెలుగు (Telugu)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="acct-village">Area / Industrial Park</label>
+                  <input id="acct-village" type="text" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label for="acct-district">District</label>
+                  <input id="acct-district" type="text" class="form-control" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="acct-state">State</label>
+                <input id="acct-state" type="text" class="form-control" />
+              </div>
+              <button id="acct-save-btn" type="submit" class="btn btn-primary" data-i18n="btn_save_profile">Save Account Settings</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>

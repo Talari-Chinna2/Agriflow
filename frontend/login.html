@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — MangoFlow</title>
+  <link rel="stylesheet" href="/css/design-system.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">🥭</span>
+        <span>Mango<span class="accent">Flow</span></span>
+      </a>
+      <nav class="nav-links">
+        <div class="lang-toggle" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="te">తెలుగు</button>
+        </div>
+        <a href="/register.html" class="btn btn-primary btn-sm" data-i18n="nav_register">Get Started</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-page">
+    <section class="auth-card" aria-labelledby="login-heading">
+      <div class="auth-header">
+        <span class="brand-mark" style="margin:0 auto;" aria-hidden="true">🥭</span>
+        <h1 id="login-heading" data-i18n="login_title">Welcome back to MangoFlow</h1>
+        <p data-i18n="login_subtitle">Sign in to access your role-based logistics dashboard.</p>
+      </div>
+
+      <div id="auth-alert" class="alert hidden" role="alert"></div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input id="email" name="email" type="email" class="form-control" placeholder="you@example.com" autocomplete="email" required />
+          <div class="field-error" data-error-for="email"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" class="form-control" placeholder="Enter your password" autocomplete="current-password" required />
+          <div class="field-error" data-error-for="password"></div>
+        </div>
+
+        <button id="login-submit-btn" type="submit" class="btn btn-primary btn-lg btn-block">Sign In</button>
+      </form>
+
+      <p style="text-align:center;margin:18px 0 0;font-size:0.9rem;color:var(--slate-500);">
+        New to MangoFlow? <a href="/register.html"><strong>Create an account</strong></a>
+      </p>
+
+      <div id="demo-credentials-box" class="demo-box hidden">
+        <div class="demo-box-title">
+          <span aria-hidden="true">🍃</span>
+          <span>MongoDB Seeded Accounts — Quick Fill</span>
+        </div>
+        <div class="demo-creds-grid">
+          <button type="button" class="demo-cred-btn" data-role="Farmer" data-email="farmer@mangoflow.demo" data-password="Mango@2026">
+            <strong>👨‍🌾 Farmer</strong><br />farmer@mangoflow.demo
+          </button>
+          <button type="button" class="demo-cred-btn" data-role="Facility Owner" data-email="facility@mangoflow.demo" data-password="Mango@2026">
+            <strong>🏭 Facility Owner</strong><br />facility@mangoflow.demo
+          </button>
+          <button type="button" class="demo-cred-btn" data-role="Transport Provider" data-email="transporter@mangoflow.demo" data-password="Mango@2026">
+            <strong>🚛 Transport Provider</strong><br />transporter@mangoflow.demo
+          </button>
+          <button type="button" class="demo-cred-btn" data-role="Driver" data-email="driver@mangoflow.demo" data-password="Mango@2026">
+            <strong>🧑‍✈️ Driver</strong><br />driver@mangoflow.demo
+          </button>
+          <button type="button" class="demo-cred-btn" data-role="Admin" data-email="admin@mangoflow.demo" data-password="Admin@2026">
+            <strong>🛡️ Admin</strong><br />admin@mangoflow.demo
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/login.js"></script>
+</body>
+</html>

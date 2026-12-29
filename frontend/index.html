@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MangoFlow — Smart Mango Logistics, Facility Matching &amp; Booking</title>
+  <meta name="description" content="From Farm to Facility, Smarter and Faster. Mango-first, multi-crop agricultural logistics platform connecting farmers, facilities, and transporters." />
+  <link rel="stylesheet" href="/css/design-system.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">🥭</span>
+        <span>Mango<span class="accent">Flow</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="#features" class="nav-link" data-i18n="nav_features">Features</a>
+        <a href="#roles" class="nav-link" data-i18n="nav_roles">Roles</a>
+        <a href="#roadmap" class="nav-link" data-i18n="nav_roadmap">Phases</a>
+        <div class="lang-toggle" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="te">తెలుగు</button>
+        </div>
+        <a id="nav-dashboard-shortcut" href="/login.html" class="btn btn-mango btn-sm hidden">Open Dashboard</a>
+        <a href="/login.html" class="btn btn-outline btn-sm" data-i18n="nav_login">Sign In</a>
+        <a href="/register.html" class="btn btn-primary btn-sm" data-i18n="nav_register">Get Started</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span aria-hidden="true">🌿</span>
+            <span data-i18n="hero_eyebrow">Mango-First AgriTech Logistics Platform</span>
+          </div>
+          <h1 data-i18n="hero_title">Smart Mango Logistics, Facility Matching &amp; Booking</h1>
+          <p class="lead" data-i18n="hero_lead">
+            Connect mango farmers, processing factories, warehouses, cold storages, procurement centres, and transporters in one transparent platform. Support for bananas, tomatoes, onions, chillies, paddy, wheat, maize and more.
+          </p>
+          <div class="hero-actions">
+            <a href="/register.html" class="btn btn-primary btn-lg" data-i18n="hero_cta_primary">Create Account</a>
+            <a href="/login.html" class="btn btn-outline btn-lg" data-i18n="hero_cta_secondary">Sign In to Dashboard</a>
+          </div>
+          <p style="margin-top:16px;font-size:0.88rem;color:var(--slate-500);">
+            <strong>Tagline:</strong> <span data-i18n="brand_tagline">From Farm to Facility, Smarter and Faster.</span>
+          </p>
+        </div>
+
+        <aside class="hero-card" aria-label="Platform Status">
+          <div class="hero-card-header">
+            <strong style="color:var(--green-950);">Platform Overview</strong>
+            <span id="system-status-badge" class="badge badge-slate">Checking API...</span>
+          </div>
+          <div class="hero-stat-list">
+            <div class="hero-stat-item">
+              <div class="hero-stat-icon mango" aria-hidden="true">🥭</div>
+              <div>
+                <strong>Mango-First Varieties</strong>
+                <div style="font-size:0.84rem;color:var(--slate-500);">Totapuri, Banganapalli, Alphonso &amp; configurable crops</div>
+              </div>
+            </div>
+            <div class="hero-stat-item">
+              <div class="hero-stat-icon" aria-hidden="true">⇄</div>
+              <div>
+                <strong>Two-Way Demand Matching</strong>
+                <div style="font-size:0.84rem;color:var(--slate-500);">Farmer → Facility &amp; Facility → Farmer suggestions</div>
+              </div>
+            </div>
+            <div class="hero-stat-item">
+              <div class="hero-stat-icon mango" aria-hidden="true">⚖️</div>
+              <div>
+                <strong>Transparent Scoring Formula</strong>
+                <div style="font-size:0.84rem;color:var(--slate-500);">0.35×C + 0.25×D + 0.20×W + 0.20×T</div>
+              </div>
+            </div>
+            <div class="hero-stat-item">
+              <div class="hero-stat-icon" aria-hidden="true">🚚</div>
+              <div>
+                <strong>End-to-End Transport Tracking</strong>
+                <div style="font-size:0.84rem;color:var(--slate-500);">8 delivery stages + load splitting approval</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Built for Real Harvest Coordination</h2>
+          <p>Prevent unnecessary trips, reduce waiting times and spoilage, and keep capacity accurate with audited bookings.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="role-icon mango">🏭</div>
+            <h3>Four Facility Types</h3>
+            <p>Processing factories, warehouses, cold storage facilities, and agricultural procurement centres with strict crop compatibility and admin verification badges.</p>
+          </div>
+          <div class="card">
+            <div class="role-icon">✂️</div>
+            <h3>Farmer-Approved Load Splitting</h3>
+            <p>When no single facility has enough capacity, MangoFlow proposes split allocations (e.g., 6t + 4t) with combined costs — never splitting without explicit farmer approval.</p>
+          </div>
+          <div class="card">
+            <div class="role-icon mango">📍</div>
+            <h3>Google Maps &amp; Road Routing</h3>
+            <p>Uses Google Routes API road distance, travel time, and browser geolocation with manual location fallback and user-controlled GPS sharing.</p>
+          </div>
+          <div class="card">
+            <div class="role-icon">🔒</div>
+            <h3>Transactional Bookings</h3>
+            <p>MongoDB atomic transactions prevent overbooking and negative capacity, with temporary holds, expiration, cancellation release, and full audit logging.</p>
+          </div>
+          <div class="card">
+            <div class="role-icon mango">💰</div>
+            <h3>Transparent Cost Estimation</h3>
+            <p>Break down transportation, handling, storage, and other charges separately — clearly distinguishing estimates from verified quotations.</p>
+          </div>
+          <div class="card">
+            <div class="role-icon">🌐</div>
+            <h3>English &amp; Telugu Support</h3>
+            <p>Accessible bilingual interface designed for Kuppam and Andhra Pradesh agricultural communities on desktop and mobile devices.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="roles" class="section" style="background:var(--white);border-top:1px solid var(--slate-200);border-bottom:1px solid var(--slate-200);">
+      <div class="container">
+        <div class="section-header">
+          <h2>Four Dedicated Role-Based Dashboards</h2>
+          <p>Every endpoint enforces backend authentication and role-based authorization.</p>
+        </div>
+        <div class="grid-4">
+          <div class="card">
+            <div class="role-icon mango">👨‍🌾</div>
+            <h3>Farmer</h3>
+            <p>Publish mango &amp; multi-crop harvest availability, compare matched facilities, approve load splits, book slots &amp; transport.</p>
+            <div style="margin-top:14px;">
+              <a href="/register.html?role=farmer" class="btn btn-outline btn-sm btn-block">Register as Farmer</a>
+            </div>
+          </div>
+          <div class="card">
+            <div class="role-icon">🏢</div>
+            <h3>Facility Operator</h3>
+            <p>Manage capacity, delivery slots, charges, procurement requirements, farmer matches, and incoming harvest deliveries.</p>
+            <div style="margin-top:14px;">
+              <a href="/register.html?role=facility_operator" class="btn btn-outline btn-sm btn-block">Register Facility</a>
+            </div>
+          </div>
+          <div class="card">
+            <div class="role-icon mango">🚛</div>
+            <h3>Transporter</h3>
+            <p>List vehicles, carrying capacity, service areas, rates, accept transport jobs, and update 8-stage delivery statuses.</p>
+            <div style="margin-top:14px;">
+              <a href="/register.html?role=transporter" class="btn btn-outline btn-sm btn-block">Register Fleet</a>
+            </div>
+          </div>
+          <div class="card">
+            <div class="role-icon">🛡️</div>
+            <h3>Admin</h3>
+            <p>Verify facilities &amp; transporters, monitor capacity and bookings, manage crop catalogues, and audit platform security.</p>
+            <div style="margin-top:14px;">
+              <a href="/login.html" class="btn btn-outline btn-sm btn-block">Admin Sign In</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Phased Delivery Roadmap</h2>
+          <p>Built, tested, and verified one phase at a time with real backend and database separation.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card" style="border-color:#86efac;background:var(--green-50);">
+            <span class="badge badge-green" style="margin-bottom:8px;">Phase 1 · Complete</span>
+            <h3>Project Setup &amp; Authentication</h3>
+            <p>Node.js Express REST API, MongoDB + Mongoose, JWT/bcrypt RBAC, Socket.IO real-time updates, English/Telugu switch, and role dashboards.</p>
+          </div>
+          <div class="card" style="border-color:#86efac;background:var(--green-50);">
+            <span class="badge badge-green" style="margin-bottom:8px;">Phase 2 · Complete</span>
+            <h3>Farmer &amp; Facility Management</h3>
+            <p>Mango variety module, multi-crop catalogue, farmer profiles, crop requests, facility verification, capacity &amp; slots.</p>
+          </div>
+          <div class="card" style="border-color:#86efac;background:var(--green-50);">
+            <span class="badge badge-green" style="margin-bottom:8px;">Phase 3 · Complete</span>
+            <h3>Smart Matching &amp; Google Maps</h3>
+            <p>Two-way matching, weighted scoring engine, route comparison, road distance, waiting-time &amp; cost calculation.</p>
+          </div>
+          <div class="card" style="border-color:#86efac;background:var(--green-50);">
+            <span class="badge badge-green" style="margin-bottom:8px;">Phase 4 · Complete</span>
+            <h3>Bookings &amp; Load Splitting</h3>
+            <p>Transactional slot reservations, capacity holds, expiry/cancellation, alternative facilities, farmer-approved load splits.</p>
+          </div>
+          <div class="card" style="border-color:#86efac;background:var(--green-50);">
+            <span class="badge badge-green" style="margin-bottom:8px;">Phase 5 · Complete</span>
+            <h3>Transportation &amp; Tracking</h3>
+            <p>Vehicle discovery, linked transport bookings, 8-stage delivery updates, GPS sharing, proof of pickup &amp; delivery.</p>
+          </div>
+          <div class="card" style="border-color:#86efac;background:var(--green-50);">
+            <span class="badge badge-green" style="margin-bottom:8px;">Phase 6 · Complete</span>
+            <h3>Admin, Notifications &amp; QA</h3>
+            <p>Verification workflows, in-app + FCM notifications, reviews &amp; ratings, analytics charts, and end-to-end testing.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong style="color:var(--white);">MangoFlow</strong> — From Farm to Facility, Smarter and Faster.
+        <div style="font-size:0.82rem;color:#9eb5a8;margin-top:4px;">AgriTech · Smart Agricultural Logistics · HTML/CSS/JS + Node.js/Express + MongoDB + Socket.IO</div>
+      </div>
+      <div>
+        <a href="/login.html">Sign In</a> &nbsp;·&nbsp; <a href="/register.html">Register</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/landing.js"></script>
+</body>
+</html>

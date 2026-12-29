@@ -1,0 +1,9 @@
+Flask>=3.0.0
+Flask-Cors>=4.0.0
+python-dotenv>=1.0.1
+Werkzeug>=3.0.0
+waitress>=3.0.0
+# Firebase Admin SDK (required when DATA_MODE=firebase / AUTH_MODE=firebase)
+firebase-admin>=6.5.0
+# Testing
+pytest>=8.0.0

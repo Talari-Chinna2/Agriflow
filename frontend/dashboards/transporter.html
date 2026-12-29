@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transporter Dashboard — MangoFlow</title>
+  <link rel="stylesheet" href="/css/design-system.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body data-role="transporter">
+  <div class="dash-layout">
+    <aside id="dash-sidebar" class="sidebar" aria-label="Transporter navigation">
+      <a href="/" class="sidebar-brand">
+        <span class="brand-mark" aria-hidden="true">🥭</span>
+        <span>Mango<span style="color:var(--mango-400);">Flow</span></span>
+      </a>
+      <div class="sidebar-role-chip">🚛 Transporter Portal</div>
+      <nav class="sidebar-nav">
+        <button type="button" class="side-link active" data-section="overview">
+          <span>Dashboard Overview</span>
+        </button>
+        <button type="button" class="side-link" data-section="fleet">
+          <span>Vehicles &amp; Rates</span>
+          <span class="side-phase-tag" style="background:var(--green-700);color:var(--white);">Live</span>
+        </button>
+        <button type="button" class="side-link" data-section="jobs">
+          <span>Transport Requests</span>
+          <span class="side-phase-tag" style="background:var(--green-700);color:var(--white);">Live</span>
+        </button>
+        <button type="button" class="side-link" data-section="account">
+          <span>Account &amp; Language</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-outline btn-sm btn-block" data-action="logout" style="color:var(--white);border-color:rgba(255,255,255,0.28);background:transparent;">
+          Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div id="dash-error" class="alert hidden" role="alert"></div>
+      <div id="dash-loading" class="loading-state">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Verifying session and loading Transporter Dashboard...</span>
+      </div>
+
+      <div id="dash-content" class="hidden">
+        <header class="dash-topbar">
+          <div>
+            <h1>Welcome, <span id="user-display-name">Transporter</span></h1>
+            <p>
+              <span id="user-role-badge" class="badge badge-green">Transporter</span>
+              &nbsp;
+              <span id="verification-badge-slot"></span>
+              &nbsp;
+              <span id="data-mode-badge" class="badge badge-slate"></span>
+            </p>
+          </div>
+          <div class="topbar-controls">
+            <button id="mobile-menu-btn" type="button" class="btn btn-outline btn-sm mobile-menu-btn">Menu</button>
+            <div class="lang-toggle" role="group" aria-label="Language switch">
+              <button type="button" class="lang-btn active" data-lang="en">EN</button>
+              <button type="button" class="lang-btn" data-lang="te">తెలుగు</button>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" data-action="logout" data-i18n="btn_sign_out">Sign Out</button>
+          </div>
+        </header>
+
+        <section data-section-panel="overview">
+          <div class="mango-hero-card">
+            <div>
+              <h2>🚛 Transporter &amp; Delivery Operations</h2>
+              <p>Your transporter workspace is authenticated. In Phase 5, you will manage vehicle registrations, carrying capacity, service areas, pricing, accept linked facility-transport jobs, and update all 8 delivery stages with permission-based GPS sharing.</p>
+            </div>
+            <span class="badge badge-mango" style="font-size:0.84rem;padding:8px 14px;">Phase 1 Verified</span>
+          </div>
+
+          <div id="kpi-grid" class="kpi-grid"></div>
+
+          <div class="dash-grid">
+            <div>
+              <div class="panel">
+                <div class="panel-header">
+                  <h3>Fleet Starter Summary</h3>
+                  <span class="badge badge-mango">Phase 5 Expanded</span>
+                </div>
+                <div id="role-profile-summary" style="font-size:0.92rem;color:var(--slate-700);"></div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h3>Recent Account Activity (Audit Trail)</h3>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Action</th>
+                        <th>Details</th>
+                        <th>Role</th>
+                        <th>Timestamp</th>
+                      </tr>
+                    </thead>
+                    <tbody id="audit-log-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Implementation Roadmap</h3>
+              </div>
+              <div id="phase-roadmap-list" class="roadmap-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section data-section-panel="fleet" class="hidden">
+          <div class="panel">
+            <div class="panel-header"><h3>Your Registered Vehicles</h3><span class="badge badge-green">Live</span></div>
+            <div id="trn-fleet-grid" class="entity-grid"></div>
+          </div>
+          <div class="panel" style="max-width:720px;">
+            <div class="panel-header"><h3>Register New Vehicle</h3></div>
+            <div id="trn-veh-alert" class="alert hidden" role="alert"></div>
+            <form id="trn-add-vehicle-form">
+              <div class="form-row">
+                <div class="form-group"><label for="tv-company">Company / Fleet Name</label><input id="tv-company" type="text" class="form-control" required /></div>
+                <div class="form-group"><label for="tv-type">Vehicle Type</label><select id="tv-type" class="form-control">
+                  <option>Mini Truck</option><option>Pickup Van</option><option>6-Wheeler Open Truck</option><option>10-Wheeler Heavy Truck</option><option>Refrigerated Van</option><option>Tractor Trailer</option>
+                </select></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label for="tv-reg">Registration Number</label><input id="tv-reg" type="text" class="form-control" placeholder="AP-03-XX-1234" required /></div>
+                <div class="form-group"><label for="tv-cap">Carrying Capacity (Tonnes)</label><input id="tv-cap" type="number" step="0.5" min="0.5" class="form-control" required /></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label for="tv-base">Base Charge (₹)</label><input id="tv-base" type="number" min="0" value="600" class="form-control" /></div>
+                <div class="form-group"><label for="tv-rate">Rate per km (₹)</label><input id="tv-rate" type="number" min="0" value="20" class="form-control" /></div>
+              </div>
+              <div class="form-group"><label for="tv-areas">Service Areas (comma-separated)</label><input id="tv-areas" type="text" class="form-control" placeholder="Kuppam, Palamaner, Chittoor, Krishnagiri" /></div>
+              <button id="trn-veh-btn" type="submit" class="btn btn-primary">Add Vehicle (Pending Admin Verification)</button>
+            </form>
+          </div>
+        </section>
+
+        <section data-section-panel="jobs" class="hidden">
+          <div class="panel">
+            <div class="panel-header"><h3>Incoming Linked Transport Requests</h3><span class="badge badge-green">Live</span></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Booking Ref</th><th>Route</th><th>Load / Est. Charge</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="trn-jobs-body"></tbody>
+            </table></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><h3>Active &amp; Completed Deliveries (8-Stage Tracking)</h3></div>
+            <div id="trn-deliveries-wrap"></div>
+          </div>
+        </section>
+
+        <section data-section-panel="account" class="hidden">
+          <div class="panel" style="max-width:680px;">
+            <div class="panel-header">
+              <h3 data-i18n="account_section_title">Account Profile &amp; Language</h3>
+              <span class="badge badge-green">Live</span>
+            </div>
+            <div id="account-alert" class="alert hidden" role="alert"></div>
+            <form id="account-profile-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="acct-name">Full Name</label>
+                  <input id="acct-name" type="text" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label for="acct-email">Email (Read-Only)</label>
+                  <input id="acct-email" type="email" class="form-control" disabled />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="acct-phone">Mobile Number</label>
+                  <input id="acct-phone" type="tel" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label for="acct-lang">Preferred Language</label>
+                  <select id="acct-lang" class="form-control">
+                    <option value="en">English</option>
+                    <option value="te">తెలుగు (Telugu)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="acct-village">Base Area</label>
+                  <input id="acct-village" type="text" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label for="acct-district">District</label>
+                  <input id="acct-district" type="text" class="form-control" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="acct-state">State</label>
+                <input id="acct-state" type="text" class="form-control" />
+              </div>
+              <button id="acct-save-btn" type="submit" class="btn btn-primary" data-i18n="btn_save_profile">Save Account Settings</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>

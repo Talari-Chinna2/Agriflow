@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Farmer Dashboard — MangoFlow</title>
+  <link rel="stylesheet" href="/css/design-system.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body data-role="farmer">
+  <div class="dash-layout">
+    <aside id="dash-sidebar" class="sidebar" aria-label="Farmer navigation">
+      <a href="/" class="sidebar-brand">
+        <span class="brand-mark" aria-hidden="true">🥭</span>
+        <span>Mango<span style="color:var(--mango-400);">Flow</span></span>
+      </a>
+      <div class="sidebar-role-chip">👨‍🌾 Farmer Portal</div>
+      <nav class="sidebar-nav">
+        <button type="button" class="side-link active" data-section="overview">
+          <span>Dashboard Overview</span>
+        </button>
+        <button type="button" class="side-link" data-section="mango-crops">
+          <span>Mango &amp; Crop Requests</span>
+          <span class="side-phase-tag" style="background:var(--green-700);color:var(--white);">Live</span>
+        </button>
+        <button type="button" class="side-link" data-section="facilities-dir">
+          <span>Verified Facilities</span>
+          <span class="side-phase-tag" style="background:var(--green-700);color:var(--white);">Live</span>
+        </button>
+        <button type="button" class="side-link" data-section="farm-profile">
+          <span>Farm &amp; GPS Profile</span>
+          <span class="side-phase-tag" style="background:var(--green-700);color:var(--white);">Live</span>
+        </button>
+        <button type="button" class="side-link" data-section="matches">
+          <span>Facility Matches &amp; Map</span>
+          <span class="side-phase-tag" style="background:var(--green-700);color:var(--white);">Live</span>
+        </button>
+        <button type="button" class="side-link" data-section="bookings">
+          <span>Bookings &amp; Load Splits</span>
+          <span class="side-phase-tag" style="background:var(--green-700);color:var(--white);">Live</span>
+        </button>
+        <button type="button" class="side-link" data-section="transport">
+          <span>Transport &amp; Tracking</span>
+          <span class="side-phase-tag" style="background:var(--green-700);color:var(--white);">Live</span>
+        </button>
+        <button type="button" class="side-link" data-section="account">
+          <span>Account &amp; Language</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-outline btn-sm btn-block" data-action="logout" style="color:var(--white);border-color:rgba(255,255,255,0.28);background:transparent;">
+          Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div id="dash-error" class="alert hidden" role="alert"></div>
+      <div id="dash-loading" class="loading-state">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Verifying session and loading Farmer Dashboard...</span>
+      </div>
+
+      <div id="dash-content" class="hidden">
+        <header class="dash-topbar">
+          <div>
+            <h1>Welcome, <span id="user-display-name">Farmer</span></h1>
+            <p>
+              <span id="user-role-badge" class="badge badge-green">Farmer</span>
+              &nbsp;
+              <span id="verification-badge-slot"></span>
+              &nbsp;
+              <span id="data-mode-badge" class="badge badge-slate"></span>
+            </p>
+          </div>
+          <div class="topbar-controls">
+            <button id="mobile-menu-btn" type="button" class="btn btn-outline btn-sm mobile-menu-btn">Menu</button>
+            <div class="lang-toggle" role="group" aria-label="Language switch">
+              <button type="button" class="lang-btn active" data-lang="en">EN</button>
+              <button type="button" class="lang-btn" data-lang="te">తెలుగు</button>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" data-action="logout" data-i18n="btn_sign_out">Sign Out</button>
+          </div>
+        </header>
+
+        <!-- OVERVIEW PANEL -->
+        <section data-section-panel="overview">
+          <div class="mango-hero-card">
+            <div>
+              <h2>🥭 Mango Harvest Coordination Ready</h2>
+              <p>Your authenticated farmer workspace is active. In Phase 2, you will publish Totapuri, Banganapalli, Alphonso, and multi-crop availability requests with GPS coordinates, ripeness, grade, and urgency.</p>
+            </div>
+            <span class="badge badge-mango" style="font-size:0.84rem;padding:8px 14px;">Phase 1 Verified</span>
+          </div>
+
+          <div id="kpi-grid" class="kpi-grid"></div>
+
+          <div class="dash-grid">
+            <div>
+              <div class="panel">
+                <div class="panel-header">
+                  <h3>Your Farm Starter Profile</h3>
+                  <span class="badge badge-green">Authenticated</span>
+                </div>
+                <div id="role-profile-summary" style="font-size:0.92rem;color:var(--slate-700);"></div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h3>Recent Account Activity (Audit Trail)</h3>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Action</th>
+                        <th>Details</th>
+                        <th>Role</th>
+                        <th>Timestamp</th>
+                      </tr>
+                    </thead>
+                    <tbody id="audit-log-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Implementation Roadmap</h3>
+              </div>
+              <div id="phase-roadmap-list" class="roadmap-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PHASE 2 LIVE PANELS -->
+        <section data-section-panel="mango-crops" class="hidden">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>🥭 Publish Crop Availability Request</h3>
+              <span class="badge badge-green">Phase 2 Live</span>
+            </div>
+            <p style="font-size:0.86rem;color:var(--slate-500);margin-top:-6px;margin-bottom:14px;">
+              Mango is primary, with full multi-crop support. Requests start as <strong>open</strong> and never create a binding booking automatically.
+            </p>
+            <div id="req-alert" class="alert hidden" role="alert"></div>
+            <form id="crop-request-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="req-crop-id">Select Crop</label>
+                  <select id="req-crop-id" class="form-control" required></select>
+                </div>
+                <div class="form-group" id="req-mango-variety-wrap">
+                  <label for="req-variety-select">Mango Variety</label>
+                  <select id="req-variety-select" class="form-control"></select>
+                </div>
+                <div class="form-group hidden" id="req-other-variety-wrap">
+                  <label for="req-variety-other">Variety / Hybrid (Optional)</label>
+                  <input id="req-variety-other" type="text" class="form-control" placeholder="e.g., Hybrid Local, Cavendish, Guntur" />
+                </div>
+              </div>
+
+              <div id="req-crop-guidance" class="alert alert-info" style="font-size:0.84rem;"></div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="req-qty">Available Quantity (Tonnes)</label>
+                  <input id="req-qty" type="number" step="0.1" min="0.1" class="form-control" placeholder="e.g., 10" required />
+                </div>
+                <div class="form-group">
+                  <label for="req-grade">Quality / Grade</label>
+                  <select id="req-grade" class="form-control"></select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group" id="req-ripeness-wrap">
+                  <label for="req-ripeness">Mango Ripeness / Maturity</label>
+                  <select id="req-ripeness" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                  <label for="req-condition">Crop Condition</label>
+                  <select id="req-condition" class="form-control"></select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="req-harvest-date">Harvest Date</label>
+                  <input id="req-harvest-date" type="date" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label for="req-delivery-date">Expected Delivery Date</label>
+                  <input id="req-delivery-date" type="date" class="form-control" required />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="req-processing">Processing Requirements (Optional)</label>
+                  <input id="req-processing" type="text" class="form-control" placeholder="e.g., Pulp line, fresh sorting" />
+                </div>
+                <div class="form-group">
+                  <label for="req-storage">Storage Requirements (Optional)</label>
+                  <input id="req-storage" type="text" class="form-control" placeholder="e.g., Ventilated crates, 12°C cold room" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="req-notes">Additional Notes</label>
+                <input id="req-notes" type="text" class="form-control" placeholder="Orchard access, crate availability, pickup preference..." />
+              </div>
+
+              <button id="req-submit-btn" type="submit" class="btn btn-primary">Publish Availability Request</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Your Crop Availability Requests</h3>
+              <span class="badge badge-mango">Rule-based Urgency Score</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Crop &amp; Variety</th>
+                    <th>Qty</th>
+                    <th>Dates</th>
+                    <th>Harvest Urgency</th>
+                    <th>Status</th>
+                    <th>Season</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="farmer-requests-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section data-section-panel="facilities-dir" class="hidden">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Verified Active Facilities Directory</h3>
+              <div class="inline-actions">
+                <select id="filter-fac-crop" class="form-control" style="width:auto;min-width:150px;"></select>
+                <select id="filter-fac-type" class="form-control" style="width:auto;min-width:170px;">
+                  <option value="">All Facility Types</option>
+                  <option value="processing_factory">Processing Factory</option>
+                  <option value="warehouse">Warehouse</option>
+                  <option value="cold_storage">Cold Storage</option>
+                  <option value="procurement_centre">Procurement Centre</option>
+                </select>
+              </div>
+            </div>
+            <p style="font-size:0.84rem;color:var(--slate-500);margin-top:-6px;margin-bottom:14px;">
+              Only admin-verified, active facilities appear here with the Verified label. Smart scoring &amp; road distance ranking activate in Phase 3.
+            </p>
+            <div id="farmer-facilities-grid" class="entity-grid"></div>
+          </div>
+        </section>
+
+        <section data-section-panel="farm-profile" class="hidden">
+          <div class="panel" style="max-width:760px;">
+            <div class="panel-header">
+              <h3>Farm Details &amp; GPS Location</h3>
+              <span class="badge badge-green">Live</span>
+            </div>
+            <div id="fp-alert" class="alert hidden" role="alert"></div>
+            <form id="farmer-profile-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="fp-full-name">Farmer Full Name</label>
+                  <input id="fp-full-name" type="text" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label for="fp-mobile">Mobile Number</label>
+                  <input id="fp-mobile" type="tel" class="form-control" required />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="fp-farm-name">Farm / Orchard Name</label>
+                  <input id="fp-farm-name" type="text" class="form-control" placeholder="e.g., Sri Sai Mango Orchards" />
+                </div>
+                <div class="form-group">
+                  <label for="fp-area">Farm Area (Acres)</label>
+                  <input id="fp-area" type="number" step="0.1" min="0.1" class="form-control" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="fp-village">Village</label>
+                  <input id="fp-village" type="text" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label for="fp-district">District</label>
+                  <input id="fp-district" type="text" class="form-control" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="fp-state">State</label>
+                  <input id="fp-state" type="text" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label for="fp-primary-crop">Primary Crop</label>
+                  <select id="fp-primary-crop" class="form-control"></select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Primary Mango Varieties Grown</label>
+                <div id="fp-varieties-checks" class="check-grid"></div>
+              </div>
+              <div class="form-group">
+                <label>Farm GPS Location (Optional — Permission Required or Enter Manually)</label>
+                <div class="gps-row">
+                  <div>
+                    <input id="fp-lat" type="number" step="0.000001" class="form-control" placeholder="Latitude (e.g., 12.7485)" />
+                  </div>
+                  <div>
+                    <input id="fp-lng" type="number" step="0.000001" class="form-control" placeholder="Longitude (e.g., 78.3422)" />
+                  </div>
+                  <button id="fp-gps-btn" type="button" class="btn btn-mango">📍 Use My GPS</button>
+                </div>
+                <div id="fp-gps-status" class="form-hint">Your browser will ask permission before reading location.</div>
+              </div>
+              <div class="form-group">
+                <label for="fp-notes">Farm Notes (Irrigation, crates, road access)</label>
+                <input id="fp-notes" type="text" class="form-control" />
+              </div>
+              <button id="fp-save-btn" type="submit" class="btn btn-primary">Save Farm Profile</button>
+            </form>
+          </div>
+        </section>
+
+        <section data-section-panel="matches" class="hidden">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Two-Way Smart Facility Matching &amp; Route Map</h3>
+              <span class="badge badge-green">0.35×C + 0.25×D + 0.20×W + 0.20×T</span>
+            </div>
+            <div id="match-alert" class="alert hidden" role="alert"></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="match-request-select">Select Your Crop Request</label>
+                <select id="match-request-select" class="form-control"></select>
+              </div>
+              <div class="form-group">
+                <label for="match-storage-days">Estimated Storage Days (for Cost Calc)</label>
+                <input id="match-storage-days" type="number" min="0" max="180" value="1" class="form-control" />
+              </div>
+            </div>
+            <div class="form-row" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+              <div class="form-group"><label for="w-c">Weight C (Cap)</label><input id="w-c" type="number" step="0.05" min="0" max="1" value="0.35" class="form-control" /></div>
+              <div class="form-group"><label for="w-d">Weight D (Dist)</label><input id="w-d" type="number" step="0.05" min="0" max="1" value="0.25" class="form-control" /></div>
+              <div class="form-group"><label for="w-w">Weight W (Wait)</label><input id="w-w" type="number" step="0.05" min="0" max="1" value="0.20" class="form-control" /></div>
+              <div class="form-group"><label for="w-t">Weight T (Cost)</label><input id="w-t" type="number" step="0.05" min="0" max="1" value="0.20" class="form-control" /></div>
+            </div>
+            <button id="run-match-btn" type="button" class="btn btn-primary">Find Best Facilities &amp; Split Options</button>
+
+            <div id="farmer-route-map" style="margin-top:16px;"></div>
+            <div id="farmer-match-results" style="margin-top:16px;"></div>
+            <div id="farmer-split-proposal-box" class="hidden"></div>
+
+            <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--slate-200);">
+              <strong style="font-size:0.86rem;color:var(--slate-700);">Filtered-Out Facilities (Compatibility Transparency)</strong>
+              <div id="farmer-filtered-list" style="margin-top:6px;"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Procurement Offers Received from Facilities</h3>
+              <span class="badge badge-mango">Non-Binding Until Accepted</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Facility</th><th>Crop Lot</th><th>Offered Price</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="farmer-offers-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section data-section-panel="bookings" class="hidden">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Your Facility Bookings &amp; Split-Load Groups</h3>
+              <span class="badge badge-green">Atomic Capacity Holds</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Ref</th><th>Facility &amp; Slot</th><th>Crop / Qty</th><th>Est. Cost</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="farmer-bookings-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section data-section-panel="transport" class="hidden">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Book Verified Transporter (Linked to Facility Booking)</h3>
+              <span class="badge badge-green">Live</span>
+            </div>
+            <div class="form-group" style="max-width:520px;">
+              <label for="tb-booking-select">Select Active Facility Booking</label>
+              <select id="tb-booking-select" class="form-control"></select>
+            </div>
+            <div id="farmer-transporters-grid" class="entity-grid"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>8-Stage Delivery Tracking &amp; Proofs</h3>
+            </div>
+            <div id="farmer-deliveries-wrap"></div>
+          </div>
+        </section>
+
+        <!-- ACCOUNT SETTINGS PANEL (LIVE IN PHASE 1) -->
+        <section data-section-panel="account" class="hidden">
+          <div class="panel" style="max-width:680px;">
+            <div class="panel-header">
+              <h3 data-i18n="account_section_title">Account Profile &amp; Language</h3>
+              <span class="badge badge-green">Live</span>
+            </div>
+            <div id="account-alert" class="alert hidden" role="alert"></div>
+            <form id="account-profile-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="acct-name">Full Name</label>
+                  <input id="acct-name" type="text" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label for="acct-email">Email (Read-Only)</label>
+                  <input id="acct-email" type="email" class="form-control" disabled />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="acct-phone">Mobile Number</label>
+                  <input id="acct-phone" type="tel" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label for="acct-lang">Preferred Language</label>
+                  <select id="acct-lang" class="form-control">
+                    <option value="en">English</option>
+                    <option value="te">తెలుగు (Telugu)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="acct-village">Village / Area</label>
+                  <input id="acct-village" type="text" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label for="acct-district">District</label>
+                  <input id="acct-district" type="text" class="form-control" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="acct-state">State</label>
+                <input id="acct-state" type="text" class="form-control" />
+              </div>
+              <button id="acct-save-btn" type="submit" class="btn btn-primary" data-i18n="btn_save_profile">Save Account Settings</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>

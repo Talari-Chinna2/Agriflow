@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — MangoFlow</title>
+  <link rel="stylesheet" href="/css/design-system.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body data-role="admin">
+  <div class="dash-layout">
+    <aside id="dash-sidebar" class="sidebar" aria-label="Admin navigation">
+      <a href="/" class="sidebar-brand">
+        <span class="brand-mark" aria-hidden="true">🥭</span>
+        <span>Mango<span style="color:var(--mango-400);">Flow</span></span>
+      </a>
+      <div class="sidebar-role-chip">🛡️ Admin Console</div>
+      <nav class="sidebar-nav">
+        <button type="button" class="side-link active" data-section="overview">
+          <span>Platform Overview</span>
+        </button>
+        <button type="button" class="side-link" data-section="verification">
+          <span>Verification Queue</span>
+          <span class="side-phase-tag" style="background:var(--green-700);color:var(--white);">Live</span>
+        </button>
+        <button type="button" class="side-link" data-section="catalogue">
+          <span>Crop Catalogue</span>
+          <span class="side-phase-tag" style="background:var(--green-700);color:var(--white);">Live</span>
+        </button>
+        <button type="button" class="side-link" data-section="analytics">
+          <span>Users, Analytics &amp; Alerts</span>
+          <span class="side-phase-tag" style="background:var(--green-700);color:var(--white);">Live</span>
+        </button>
+        <button type="button" class="side-link" data-section="account">
+          <span>Account &amp; Language</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-outline btn-sm btn-block" data-action="logout" style="color:var(--white);border-color:rgba(255,255,255,0.28);background:transparent;">
+          Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div id="dash-error" class="alert hidden" role="alert"></div>
+      <div id="dash-loading" class="loading-state">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Verifying admin privileges and loading Admin Console...</span>
+      </div>
+
+      <div id="dash-content" class="hidden">
+        <header class="dash-topbar">
+          <div>
+            <h1>Welcome, <span id="user-display-name">Admin</span></h1>
+            <p>
+              <span id="user-role-badge" class="badge badge-green">Administrator</span>
+              &nbsp;
+              <span id="verification-badge-slot"></span>
+              &nbsp;
+              <span id="data-mode-badge" class="badge badge-slate"></span>
+            </p>
+          </div>
+          <div class="topbar-controls">
+            <button id="mobile-menu-btn" type="button" class="btn btn-outline btn-sm mobile-menu-btn">Menu</button>
+            <div class="lang-toggle" role="group" aria-label="Language switch">
+              <button type="button" class="lang-btn active" data-lang="en">EN</button>
+              <button type="button" class="lang-btn" data-lang="te">తెలుగు</button>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" data-action="logout" data-i18n="btn_sign_out">Sign Out</button>
+          </div>
+        </header>
+
+        <section data-section-panel="overview">
+          <div class="mango-hero-card">
+            <div>
+              <h2>🛡️ MangoFlow Governance &amp; Security Oversight</h2>
+              <p>Admin accounts are strictly server-provisioned and cannot be self-registered. Monitor platform accounts, verification queues, capacity integrity, and audit trails across all 4 roles.</p>
+            </div>
+            <span class="badge badge-mango" style="font-size:0.84rem;padding:8px 14px;">RBAC Protected</span>
+          </div>
+
+          <div id="kpi-grid" class="kpi-grid"></div>
+
+          <div class="dash-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Platform Audit Trail (Latest Events)</h3>
+                <span class="badge badge-green">Live</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Action</th>
+                      <th>Details</th>
+                      <th>Role</th>
+                      <th>Timestamp</th>
+                    </tr>
+                  </thead>
+                  <tbody id="audit-log-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Implementation Roadmap</h3>
+              </div>
+              <div id="phase-roadmap-list" class="roadmap-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section data-section-panel="verification" class="hidden">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Facility Verification Queue</h3>
+              <span class="badge badge-green">Live</span>
+            </div>
+            <p style="font-size:0.86rem;color:var(--slate-500);margin-top:-6px;margin-bottom:14px;">
+              Only verified facilities receive the Verified recommendation badge and appear in farmer discovery.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Facility</th>
+                    <th>Accepted Crops &amp; Capacity</th>
+                    <th>Status</th>
+                    <th>Updated</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-facilities-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Transporter Verification Queue</h3>
+              <span class="badge badge-mango">Live</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Company / Vehicle</th><th>Capacity</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="admin-transporters-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section data-section-panel="catalogue" class="hidden">
+          <div class="dash-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>🥭 Mango Varieties Catalogue</h3>
+                <span class="badge badge-mango">Primary Crop</span>
+              </div>
+              <div class="table-wrap" style="margin-bottom:16px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Variety</th>
+                      <th>Usage</th>
+                      <th>Shelf Life</th>
+                      <th>Peak</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-varieties-body"></tbody>
+                </table>
+              </div>
+              <div id="admin-var-alert" class="alert hidden" role="alert"></div>
+              <form id="admin-add-variety-form">
+                <div class="form-row">
+                  <div class="form-group"><label for="av-name">Add Variety Name</label><input id="av-name" type="text" class="form-control" placeholder="e.g., Dasheri" required /></div>
+                  <div class="form-group"><label for="av-name-te">Telugu Name</label><input id="av-name-te" type="text" class="form-control" placeholder="దశేరి" /></div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group"><label for="av-usage">Usage</label><input id="av-usage" type="text" class="form-control" placeholder="Table / Pulp" /></div>
+                  <div class="form-group"><label for="av-peak">Peak Months</label><input id="av-peak" type="text" class="form-control" placeholder="May–Jun" /></div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group"><label for="av-min">Min Shelf (days)</label><input id="av-min" type="number" min="1" class="form-control" value="5" /></div>
+                  <div class="form-group"><label for="av-max">Max Shelf (days)</label><input id="av-max" type="number" min="1" class="form-control" value="9" /></div>
+                </div>
+                <div class="form-group"><label for="av-proc">Processing Req.</label><input id="av-proc" type="text" class="form-control" /></div>
+                <div class="form-group"><label for="av-store">Storage Req.</label><input id="av-store" type="text" class="form-control" /></div>
+                <button id="admin-var-btn" type="submit" class="btn btn-mango btn-sm">+ Add Mango Variety</button>
+              </form>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Multi-Crop Catalogue</h3>
+                <span class="badge badge-green">Live</span>
+              </div>
+              <div class="table-wrap" style="margin-bottom:16px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Crop</th>
+                      <th>Category</th>
+                      <th>Compatible Facilities</th>
+                      <th>Shelf</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-crops-body"></tbody>
+                </table>
+              </div>
+              <div id="admin-crop-alert" class="alert hidden" role="alert"></div>
+              <form id="admin-add-crop-form">
+                <div class="form-row">
+                  <div class="form-group"><label for="ac-name">Add Crop Name</label><input id="ac-name" type="text" class="form-control" placeholder="e.g., Papaya" required /></div>
+                  <div class="form-group"><label for="ac-name-te">Telugu Name</label><input id="ac-name-te" type="text" class="form-control" placeholder="బొప్పాయి" /></div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group"><label for="ac-category">Category</label><input id="ac-category" type="text" class="form-control" value="Fruit" /></div>
+                  <div class="form-group"><label for="ac-temp">Temp Range</label><input id="ac-temp" type="text" class="form-control" placeholder="10–13°C" /></div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group"><label for="ac-min">Min Shelf (days)</label><input id="ac-min" type="number" min="1" class="form-control" value="5" /></div>
+                  <div class="form-group"><label for="ac-max">Max Shelf (days)</label><input id="ac-max" type="number" min="1" class="form-control" value="14" /></div>
+                </div>
+                <div class="form-group">
+                  <label>Compatible Facility Types</label>
+                  <div class="check-grid">
+                    <label class="check-chip"><input type="checkbox" name="ac_compat" value="processing_factory" /> Processing Factory</label>
+                    <label class="check-chip"><input type="checkbox" name="ac_compat" value="warehouse" checked /> Warehouse</label>
+                    <label class="check-chip"><input type="checkbox" name="ac_compat" value="cold_storage" checked /> Cold Storage</label>
+                    <label class="check-chip"><input type="checkbox" name="ac_compat" value="procurement_centre" checked /> Procurement Centre</label>
+                  </div>
+                </div>
+                <div class="form-group"><label for="ac-handle">Handling Req.</label><input id="ac-handle" type="text" class="form-control" /></div>
+                <div class="form-group"><label for="ac-store">Storage Req.</label><input id="ac-store" type="text" class="form-control" /></div>
+                <button id="admin-crop-btn" type="submit" class="btn btn-primary btn-sm">+ Add Crop</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <section data-section-panel="analytics" class="hidden">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Platform Analytics &amp; Capacity Utilization</h3>
+              <button id="expire-holds-btn" type="button" class="btn btn-mango btn-sm">Sweep Expired Holds</button>
+            </div>
+            <p style="font-size:0.88rem;margin-top:-6px;"><strong>Facility Capacity:</strong> <span id="an-utilization-text">Loading...</span></p>
+            <div class="bar-track" style="height:14px;margin-bottom:18px;"><div id="an-utilization-bar" class="bar-fill" style="width:0%;"></div></div>
+            <div class="grid-2">
+              <div><h4 style="margin:0 0 10px;">Requests by Crop</h4><div id="an-chart-crops"></div></div>
+              <div><h4 style="margin:0 0 10px;">Bookings by Status</h4><div id="an-chart-bookings"></div></div>
+              <div><h4 style="margin:0 0 10px;">Deliveries by Status</h4><div id="an-chart-deliveries"></div></div>
+              <div><h4 style="margin:0 0 10px;">Accounts by Role</h4><div id="an-chart-roles"></div></div>
+            </div>
+          </div>
+
+          <div class="dash-grid">
+            <div class="panel">
+              <div class="panel-header"><h3>Manage User Accounts</h3></div>
+              <div class="table-wrap"><table>
+                <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="admin-users-body"></tbody>
+              </table></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><h3>Suspicious Activity Signals</h3></div>
+              <div id="admin-flagged-box"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h3>Complaints &amp; Support Queue</h3></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Subject &amp; Description</th><th>Reporter</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="admin-complaints-body"></tbody>
+            </table></div>
+          </div>
+        </section>
+
+        <section data-section-panel="account" class="hidden">
+          <div class="panel" style="max-width:680px;">
+            <div class="panel-header">
+              <h3 data-i18n="account_section_title">Account Profile &amp; Language</h3>
+              <span class="badge badge-green">Live</span>
+            </div>
+            <div id="account-alert" class="alert hidden" role="alert"></div>
+            <form id="account-profile-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="acct-name">Admin Name</label>
+                  <input id="acct-name" type="text" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label for="acct-email">Email (Read-Only)</label>
+                  <input id="acct-email" type="email" class="form-control" disabled />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="acct-phone">Mobile Number</label>
+                  <input id="acct-phone" type="tel" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label for="acct-lang">Preferred Language</label>
+                  <select id="acct-lang" class="form-control">
+                    <option value="en">English</option>
+                    <option value="te">తెలుగు (Telugu)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="acct-village">Office / Area</label>
+                  <input id="acct-village" type="text" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label for="acct-district">District</label>
+                  <input id="acct-district" type="text" class="form-control" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="acct-state">State</label>
+                <input id="acct-state" type="text" class="form-control" />
+              </div>
+              <button id="acct-save-btn" type="submit" class="btn btn-primary" data-i18n="btn_save_profile">Save Account Settings</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>

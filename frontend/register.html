@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — MangoFlow</title>
+  <link rel="stylesheet" href="/css/design-system.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">🥭</span>
+        <span>Mango<span class="accent">Flow</span></span>
+      </a>
+      <nav class="nav-links">
+        <div class="lang-toggle" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="te">తెలుగు</button>
+        </div>
+        <a href="/login.html" class="btn btn-outline btn-sm" data-i18n="nav_login">Sign In</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-page">
+    <section class="auth-card wide" aria-labelledby="register-heading">
+      <div class="auth-header">
+        <span class="brand-mark" style="margin:0 auto;" aria-hidden="true">🥭</span>
+        <h1 id="register-heading" data-i18n="register_title">Join MangoFlow</h1>
+        <p data-i18n="register_subtitle">Register as a Farmer, Facility Operator, or Transporter.</p>
+      </div>
+
+      <div id="auth-alert" class="alert hidden" role="alert"></div>
+
+      <form id="register-form" novalidate>
+        <label style="margin-bottom:8px;">Select Your Role</label>
+        <div class="role-selector" role="radiogroup" aria-label="Account role" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+          <label class="role-option selected">
+            <input type="radio" name="role" value="farmer" checked />
+            <span class="emoji" aria-hidden="true">👨‍🌾</span>
+            <span class="title">Farmer</span>
+          </label>
+          <label class="role-option">
+            <input type="radio" name="role" value="facility_operator" />
+            <span class="emoji" aria-hidden="true">🏭</span>
+            <span class="title">Facility</span>
+          </label>
+          <label class="role-option">
+            <input type="radio" name="role" value="transporter" />
+            <span class="emoji" aria-hidden="true">🚛</span>
+            <span class="title">Transport</span>
+          </label>
+          <label class="role-option">
+            <input type="radio" name="role" value="driver" />
+            <span class="emoji" aria-hidden="true">🧑‍✈️</span>
+            <span class="title">Driver</span>
+          </label>
+        </div>
+        <p class="form-hint" style="margin-top:-10px;margin-bottom:14px;">
+          Administrator accounts cannot be self-registered and are provisioned securely by the system owner.
+        </p>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="display_name">Full Name</label>
+            <input id="display_name" type="text" class="form-control" placeholder="e.g., Ravi Kumar" required />
+            <div class="field-error" data-error-for="display_name"></div>
+          </div>
+          <div class="form-group">
+            <label for="phone">Mobile Number</label>
+            <input id="phone" type="tel" class="form-control" placeholder="+91 98480 12345" required />
+            <div class="field-error" data-error-for="phone"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input id="email" type="email" class="form-control" placeholder="you@example.com" autocomplete="email" required />
+          <div class="field-error" data-error-for="email"></div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="village">Village / Town / Area</label>
+            <input id="village" type="text" class="form-control" placeholder="e.g., Gudupalli" />
+          </div>
+          <div class="form-group">
+            <label for="district">District</label>
+            <input id="district" type="text" class="form-control" placeholder="e.g., Chittoor (Kuppam)" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="state">State</label>
+          <input id="state" type="text" class="form-control" value="Andhra Pradesh" />
+        </div>
+
+        <!-- Facility Operator extra fields -->
+        <div id="facility-extra-fields" class="hidden" style="padding:14px;border-radius:12px;background:var(--green-50);border:1px solid #bbf7d0;margin-bottom:16px;">
+          <div style="font-weight:700;font-size:0.88rem;color:var(--green-900);margin-bottom:10px;">Facility Starter Details (Verified by Admin)</div>
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="facility_name">Facility Name</label>
+              <input id="facility_name" type="text" class="form-control" placeholder="e.g., Sri Balaji Mango Pulp" />
+              <div class="field-error" data-error-for="facility_name"></div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="facility_type">Facility Type</label>
+              <select id="facility_type" class="form-control">
+                <option value="processing_factory">Processing Factory</option>
+                <option value="warehouse">Warehouse</option>
+                <option value="cold_storage">Cold Storage Facility</option>
+                <option value="procurement_centre">Agricultural Procurement Centre</option>
+              </select>
+              <div class="field-error" data-error-for="facility_type"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transporter extra fields -->
+        <div id="transporter-extra-fields" class="hidden" style="padding:14px;border-radius:12px;background:var(--mango-50);border:1px solid var(--mango-300);margin-bottom:16px;">
+          <div style="font-weight:700;font-size:0.88rem;color:var(--mango-700);margin-bottom:10px;">Transporter Starter Details (Verified by Admin)</div>
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="company_name">Company / Fleet Name</label>
+              <input id="company_name" type="text" class="form-control" placeholder="e.g., Venkatesh Agro Logistics" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="vehicle_type">Primary Vehicle Type</label>
+              <select id="vehicle_type" class="form-control">
+                <option value="Mini Truck">Mini Truck (1–3 tonnes)</option>
+                <option value="Pickup Van">Pickup Van (1–2 tonnes)</option>
+                <option value="6-Wheeler Open Truck">6-Wheeler Open Truck (7–10 tonnes)</option>
+                <option value="10-Wheeler Heavy Truck">10-Wheeler Heavy Truck (16–20 tonnes)</option>
+                <option value="Refrigerated Van">Refrigerated / Reefer Van</option>
+                <option value="Tractor Trailer">Tractor Trailer</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input id="password" type="password" class="form-control" placeholder="Min 8 chars, letter + number" autocomplete="new-password" required />
+            <div class="field-error" data-error-for="password"></div>
+          </div>
+          <div class="form-group">
+            <label for="confirm_password">Confirm Password</label>
+            <input id="confirm_password" type="password" class="form-control" placeholder="Re-enter password" autocomplete="new-password" required />
+            <div class="field-error" data-error-for="confirm_password"></div>
+          </div>
+        </div>
+
+        <button id="register-submit-btn" type="submit" class="btn btn-primary btn-lg btn-block">Create MangoFlow Account</button>
+      </form>
+
+      <p style="text-align:center;margin:18px 0 0;font-size:0.9rem;color:var(--slate-500);">
+        Already registered? <a href="/login.html"><strong>Sign In</strong></a>
+      </p>
+    </section>
+  </main>
+
+  <script type="module" src="/js/login.js"></script>
+</body>
+</html>

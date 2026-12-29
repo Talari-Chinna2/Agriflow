@@ -1,0 +1,12 @@
+{
+  "name": "mangoflow",
+  "version": "2.0.0",
+  "private": true,
+  "description": "MangoFlow (AgriFlow) - Smart Mango Logistics, Facility Matching & Booking Platform (HTML/CSS/JS + Node.js/Express + MongoDB + Socket.IO)",
+  "scripts": {
+    "dev": "node backend/server.js",
+    "start": "node backend/server.js",
+    "seed": "node backend/scripts/seedOrMigrate.js",
+    "test": "node --test backend/tests/migration.test.js"
+  }
+}
