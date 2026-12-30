@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Farmer Dashboard — MangoFlow</title>
+  <title>Farmer Dashboard — AgriFlow</title>
   <link rel="stylesheet" href="/css/design-system.css" />
   <link rel="stylesheet" href="/css/dashboard.css" />
 </head>
@@ -12,7 +12,7 @@
     <aside id="dash-sidebar" class="sidebar" aria-label="Farmer navigation">
       <a href="/" class="sidebar-brand">
         <span class="brand-mark" aria-hidden="true">🥭</span>
-        <span>Mango<span style="color:var(--mango-400);">Flow</span></span>
+        <span>Agri<span style="color:var(--mango-400);">Flow</span></span>
       </a>
       <div class="sidebar-role-chip">👨‍🌾 Farmer Portal</div>
       <nav class="sidebar-nav">
@@ -386,6 +386,35 @@
         </section>
 
         <section data-section-panel="bookings" class="hidden">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Book a Facility Slot</h3>
+              <span class="badge badge-mango">Direct Slot Booking</span>
+            </div>
+            <div id="direct-book-alert" class="alert hidden" role="alert"></div>
+            <form id="direct-book-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="db-request-select">Your Open Crop Request</label>
+                  <select id="db-request-select" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="db-facility-select">Verified Compatible Facility</label>
+                  <select id="db-facility-select" class="form-control" required></select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="db-slot-select">Available Delivery Slot</label>
+                  <select id="db-slot-select" class="form-control" required></select>
+                </div>
+                <div class="form-group" style="display:flex;align-items:flex-end;">
+                  <button id="db-book-btn" type="submit" class="btn btn-primary">Book This Slot</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
           <div class="panel">
             <div class="panel-header">
               <h3>Your Facility Bookings &amp; Split-Load Groups</h3>

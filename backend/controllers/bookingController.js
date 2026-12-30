@@ -189,7 +189,7 @@ async function createBooking(req, res, next) {
       payer_ref: req.currentUser._id,
       payee_uid: fac.owner_uid,
       payment_type: "facility_charge",
-      amount_inr: Number(costEst.handling_charges + costEst.processing_charges + costEst.storage_charges + costEst.other_charges),
+      amount_inr: Number(costEst.handling_charges + costEst.processing_charges + costEst.storage_charges + (costEst.mandi_rent_charges || 0) + costEst.other_charges),
       is_estimated: true,
       status: "estimated",
       notes: `Estimated facility charges for ${bookingRef}`,

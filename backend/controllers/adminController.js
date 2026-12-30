@@ -140,7 +140,7 @@ async function fileComplaint(req, res, next) {
       updated_at: now,
     });
     await logAudit({ actorUid: req.currentUser.uid, actorRole: req.currentUser.role, action: "COMPLAINT_FILED", targetCollection: "complaints", targetId: doc.complaint_id, details: `Filed complaint: ${subject}` });
-    return apiSuccess(res, { complaint: doc.toObject() }, "Complaint submitted to MangoFlow support.", 201);
+    return apiSuccess(res, { complaint: doc.toObject() }, "Complaint submitted to AgriFlow support.", 201);
   } catch (err) {
     return next(err);
   }

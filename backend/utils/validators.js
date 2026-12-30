@@ -368,15 +368,16 @@ function validateFacility(payload, activeCropIds) {
 
   const rawCh = payload.charges && typeof payload.charges === "object" ? payload.charges : {};
   const charges = {};
-  for (const [k, label] of [
-    ["handling_per_tonne", "Handling charge"],
-    ["processing_per_tonne", "Processing charge"],
-    ["storage_per_tonne_per_day", "Storage charge per day"],
-    ["other_per_tonne", "Other charges"],
+  for (const [k, label, defVal] of [
+    ["handling_per_tonne", "Handling charge", 0],
+    ["processing_per_tonne", "Processing charge", 0],
+    ["storage_per_tonne_per_day", "Storage charge per day", 0],
+    ["mandi_rent_per_tonne", "Mandi place rent per tonne", 200],
+    ["other_per_tonne", "Other charges", 0],
   ]) {
-    const [val, err] = parseNonNegativeNumber(rawCh[k] ?? 0, label, 100000);
+    const [val, err] = parseNonNegativeNumber(rawCh[k] ?? defVal, label, 100000);
     if (err) errors[`charges.${k}`] = err;
-    charges[k] = val ?? 0;
+    charges[k] = val ?? defVal;
   }
   cleaned.charges = charges;
 

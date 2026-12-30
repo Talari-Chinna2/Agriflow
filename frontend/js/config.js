@@ -22,7 +22,7 @@ export async function loadPublicConfig(force = false) {
   });
   const payload = await resp.json();
   if (!resp.ok || !payload.success) {
-    throw new Error(payload?.error?.message || "Failed to load MangoFlow configuration.");
+    throw new Error(payload?.error?.message || "Failed to load AgriFlow configuration.");
   }
   cachedConfig = payload.data;
   return cachedConfig;

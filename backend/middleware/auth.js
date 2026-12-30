@@ -65,7 +65,7 @@ async function requireAuth(req, res, next) {
       return apiError(res, "Session has been revoked. Please sign in again.", 401, "TOKEN_REVOKED");
     }
     if (["suspended", "deactivated"].includes(user.status)) {
-      return apiError(res, "Your account has been suspended or deactivated. Contact MangoFlow support.", 403, "ACCOUNT_DISABLED");
+      return apiError(res, "Your account has been suspended or deactivated. Contact AgriFlow support.", 403, "ACCOUNT_DISABLED");
     }
 
     req.authClaims = decoded;

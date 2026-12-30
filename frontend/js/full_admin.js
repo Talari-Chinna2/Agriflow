@@ -117,7 +117,7 @@ async function loadAdminAll() {
 
     cmpBody.querySelectorAll("[data-resolve-cmp]").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        const notes = prompt("Resolution notes:") || "Resolved by MangoFlow Admin.";
+        const notes = prompt("Resolution notes:") || "Resolved by AgriFlow Admin.";
         await apiRequest(`/api/complaints/${btn.dataset.resolveCmp}`, {
           method: "PATCH",
           body: { status: "resolved", admin_notes: notes },

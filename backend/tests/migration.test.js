@@ -223,6 +223,17 @@ describe("MangoFlow MongoDB Migration Integration Suite", () => {
     const w = res.body.data.weights;
     const expected = w.capacity * top.scores.capacity + w.distance * top.scores.distance + w.waiting_time * top.scores.waiting_time + w.total_cost * top.scores.total_cost;
     assert.ok(Math.abs(top.scores.overall - expected) < 0.1);
+    assert.equal(top.cost_estimate.mandi_rent_per_tonne, 200);
+    assert.equal(top.cost_estimate.mandi_rent_charges, 2000);
+
+    // Facility operator can edit mandi_rent_per_tonne (e.g. 200 -> 250)
+    const opTok = await loginAs("facility@mangoflow.demo", "Mango@2026");
+    const facUpd = await api("/api/facilities/fac_t1", {
+      method: "PATCH", token: opTok,
+      body: { charges: { mandi_rent_per_tonne: 250 } },
+    });
+    assert.equal(facUpd.status, 200);
+    assert.equal(facUpd.body.data.facility.charges.mandi_rent_per_tonne, 250);
   });
 
   it("matches Facility→Farmer 30t Totapuri (10+12+8) and sends non-binding offer", async () => {

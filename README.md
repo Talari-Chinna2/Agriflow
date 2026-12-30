@@ -1,4 +1,4 @@
-# MangoFlow (AgriFlow) — Smart Mango Logistics, Facility Matching & Booking Platform
+# AgriFlow — Smart Mango Logistics, Facility Matching & Booking Platform
 
 **Tagline:** *From Farm to Facility, Smarter and Faster.*
 
@@ -63,7 +63,7 @@ npm run seed
 # 3. Run the automated MongoDB integration test suite
 npm test
 
-# 4. Start MangoFlow (serves REST API, Socket.IO & frontend at http://127.0.0.1:5000)
+# 4. Start AgriFlow (serves REST API, Socket.IO & frontend at http://127.0.0.1:5000)
 npm run dev
 ```
 

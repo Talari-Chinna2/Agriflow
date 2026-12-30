@@ -117,6 +117,8 @@ function estimateLogisticsCost(facility, qtyTonnes, distanceKm, storageDays = 1,
   const handling = Math.round(qty * Number(ch.handling_per_tonne || 0) * 100) / 100;
   const processing = Math.round(qty * Number(ch.processing_per_tonne || 0) * 100) / 100;
   const storage = Math.round(qty * days * Number(ch.storage_per_tonne_per_day || 0) * 100) / 100;
+  const mandiRentPerTonne = ch.mandi_rent_per_tonne === undefined || ch.mandi_rent_per_tonne === null ? 200 : Number(ch.mandi_rent_per_tonne);
+  const mandiRent = Math.round(qty * mandiRentPerTonne * 100) / 100;
   const other = Math.round(qty * Number(ch.other_per_tonne || 0) * 100) / 100;
 
   let transport;
@@ -129,7 +131,7 @@ function estimateLogisticsCost(facility, qtyTonnes, distanceKm, storageDays = 1,
     transportStatus = "estimated";
   }
 
-  const total = Math.round((transport + handling + processing + storage + other) * 100) / 100;
+  const total = Math.round((transport + handling + processing + storage + mandiRent + other) * 100) / 100;
   let expectedValue = null;
   let estimatedNet = null;
   if (verifiedOfferPrice !== null && verifiedOfferPrice !== undefined && Number(verifiedOfferPrice) > 0) {
@@ -146,6 +148,8 @@ function estimateLogisticsCost(facility, qtyTonnes, distanceKm, storageDays = 1,
     handling_charges: handling,
     processing_charges: processing,
     storage_charges: storage,
+    mandi_rent_per_tonne: mandiRentPerTonne,
+    mandi_rent_charges: mandiRent,
     other_charges: other,
     total_estimated_cost: total,
     cost_per_tonne: qty > 0 ? Math.round((total / qty) * 100) / 100 : 0,

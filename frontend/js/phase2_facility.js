@@ -143,6 +143,7 @@ function populateFacilityForm() {
   document.getElementById("fac-chg-handling").value = ch.handling_per_tonne ?? 0;
   document.getElementById("fac-chg-processing").value = ch.processing_per_tonne ?? 0;
   document.getElementById("fac-chg-storage").value = ch.storage_per_tonne_per_day ?? 0;
+  document.getElementById("fac-chg-mandi-rent").value = ch.mandi_rent_per_tonne ?? 200;
   document.getElementById("fac-chg-other").value = ch.other_per_tonne ?? 0;
 
   // Quick capacity panel
@@ -326,6 +327,7 @@ export async function initFacilityPhase2() {
         handling_per_tonne: Number(document.getElementById("fac-chg-handling").value || 0),
         processing_per_tonne: Number(document.getElementById("fac-chg-processing").value || 0),
         storage_per_tonne_per_day: Number(document.getElementById("fac-chg-storage").value || 0),
+        mandi_rent_per_tonne: Number(document.getElementById("fac-chg-mandi-rent").value === "" ? 200 : document.getElementById("fac-chg-mandi-rent").value),
         other_per_tonne: Number(document.getElementById("fac-chg-other").value || 0),
       },
       location: lat && lng ? { lat: Number(lat), lng: Number(lng), source: "manual" } : null,

@@ -27,6 +27,7 @@ const STAGES = [
 
 let fState = {
   requests: [],
+  facilities: [],
   lastMatch: null,
   selectedMapFacId: null,
   bookings: [],
@@ -86,7 +87,7 @@ function renderMatchResults() {
           <div class="cost-box">
             <strong>Est. Logistics Cost: ₹${Number(ce.total_estimated_cost || 0).toLocaleString()}</strong>
             <span class="badge badge-slate" style="margin-left:4px;">${ce.is_estimate ? "Estimated" : "Confirmed"}</span>
-            <div>Transport: ₹${Number(ce.transportation_cost || 0).toLocaleString()} · Handling: ₹${Number(ce.handling_charges || 0).toLocaleString()} · Proc: ₹${Number(ce.processing_charges || 0).toLocaleString()} · Storage: ₹${Number(ce.storage_charges || 0).toLocaleString()}</div>
+            <div>Transport: ₹${Number(ce.transportation_cost || 0).toLocaleString()} · Mandi Rent: ₹${Number(ce.mandi_rent_charges || 0).toLocaleString()} (₹${escapeHtml(ce.mandi_rent_per_tonne ?? 200)}/t) · Handling: ₹${Number(ce.handling_charges || 0).toLocaleString()} · Proc: ₹${Number(ce.processing_charges || 0).toLocaleString()} · Storage: ₹${Number(ce.storage_charges || 0).toLocaleString()}</div>
             ${ce.expected_crop_value != null
               ? `<div style="color:var(--green-900);font-weight:700;">Verified Offer Value: ₹${Number(ce.expected_crop_value).toLocaleString()} · Est. Net: ₹${Number(ce.estimated_net_amount).toLocaleString()}</div>`
               : `<div style="color:var(--slate-500);font-size:0.75rem;">${escapeHtml(ce.price_disclaimer || "")}</div>`}
@@ -122,10 +123,12 @@ function renderMatchResults() {
             method: "POST",
             body: { request_id: data.request_id, facility_id: fid, slot_id: sid, quantity_tonnes: data.quantity_tonnes },
           });
-          showToast(`Booking ${res.booking.booking_ref} created!`, "success", 3800);
+          showToast(`Booking ${res.booking.booking_ref} created! Showing your bookings.`, "success", 3800);
           await refreshFarmerOps();
+          document.querySelector('.side-link[data-section="bookings"]')?.click();
         } catch (err) {
           showToast(err.message, "error", 4500);
+        } finally {
           setButtonLoading(btn, false);
         }
       });
@@ -423,15 +426,63 @@ function renderTransportersAndDeliveries() {
   }
 }
 
+async function populateDirectBookingSlots() {
+  const facId = document.getElementById("db-facility-select")?.value;
+  const slotSel = document.getElementById("db-slot-select");
+  if (!slotSel) return;
+  if (!facId) {
+    slotSel.innerHTML = `<option value="">Select a facility first</option>`;
+    return;
+  }
+  slotSel.innerHTML = `<option value="">Loading open slots...</option>`;
+  try {
+    const res = await apiRequest(`/api/facilities/${facId}/slots`);
+    const openSlots = (res.slots || []).filter((s) => s.status === "open" && Number(s.available_capacity_tonnes || 0) > 0);
+    slotSel.innerHTML = openSlots.length
+      ? openSlots.map((s) => `<option value="${escapeHtml(s.slot_id)}">${escapeHtml(s.slot_date)} (${escapeHtml(s.start_time)}–${escapeHtml(s.end_time)}) · ${escapeHtml(s.available_capacity_tonnes)}t open</option>`).join("")
+      : `<option value="">No open slots at this facility</option>`;
+  } catch {
+    slotSel.innerHTML = `<option value="">Unable to load slots</option>`;
+  }
+}
+
+function populateDirectBookingForm() {
+  const reqSel = document.getElementById("db-request-select");
+  const facSel = document.getElementById("db-facility-select");
+  if (!reqSel || !facSel) return;
+
+  const openReqs = fState.requests.filter((r) => r.status === "open");
+  const prevReq = reqSel.value;
+  reqSel.innerHTML = openReqs.length
+    ? openReqs.map((r) => `<option value="${escapeHtml(r.request_id)}" data-crop="${escapeHtml(r.crop_id)}">${r.crop_id === "mango" ? "🥭 " : ""}${escapeHtml(r.crop_id)} ${escapeHtml(r.variety || "")} — ${escapeHtml(r.quantity_tonnes)}t</option>`).join("")
+    : `<option value="">Create an open crop request first</option>`;
+  if (prevReq && openReqs.some((r) => r.request_id === prevReq)) reqSel.value = prevReq;
+
+  const selectedReq = openReqs.find((r) => r.request_id === reqSel.value) || openReqs[0];
+  const compatFacs = selectedReq
+    ? fState.facilities.filter((f) => (f.accepted_crops || []).includes(String(selectedReq.crop_id || "").toLowerCase()))
+    : fState.facilities;
+
+  const prevFac = facSel.value;
+  facSel.innerHTML = compatFacs.length
+    ? compatFacs.map((f) => `<option value="${escapeHtml(f.facility_id)}">${escapeHtml(f.name)} (${escapeHtml(f.available_capacity_tonnes)}t avail)</option>`).join("")
+    : `<option value="">No compatible verified facilities</option>`;
+  if (prevFac && compatFacs.some((f) => f.facility_id === prevFac)) facSel.value = prevFac;
+
+  populateDirectBookingSlots();
+}
+
 async function refreshFarmerOps() {
-  const [reqRes, bkRes, offRes, trnRes, dlvRes] = await Promise.all([
+  const [reqRes, facRes, bkRes, offRes, trnRes, dlvRes] = await Promise.all([
     apiRequest("/api/crop-requests"),
+    apiRequest("/api/facilities"),
     apiRequest("/api/bookings"),
     apiRequest("/api/matches/offers"),
     apiRequest("/api/transporters"),
     apiRequest("/api/deliveries"),
   ]);
   fState.requests = (reqRes.requests || []).filter((r) => r.status !== "cancelled");
+  fState.facilities = facRes.facilities || [];
   fState.bookings = bkRes.bookings || [];
   fState.offers = offRes.offers || [];
   fState.transporters = trnRes.transporters || [];
@@ -446,6 +497,7 @@ async function refreshFarmerOps() {
     if (prev) reqSel.value = prev;
   }
 
+  populateDirectBookingForm();
   renderOffers();
   renderBookings();
   renderTransportersAndDeliveries();
@@ -458,6 +510,55 @@ export async function initFarmerFull() {
   } catch (err) {
     showToast(`Matching/Booking module notice: ${err.message}`, "error");
   }
+
+  // Keep dropdowns & bookings synced whenever farmer creates/cancels a request or switches tabs
+  window.addEventListener("mangoflow:requests-updated", () => {
+    refreshFarmerOps().catch(() => {});
+  });
+  document.querySelectorAll('.side-link[data-section="matches"], .side-link[data-section="bookings"], .side-link[data-section="transport"]').forEach((tab) => {
+    tab.addEventListener("click", () => {
+      refreshFarmerOps().catch(() => {});
+    });
+  });
+
+  document.getElementById("db-request-select")?.addEventListener("change", populateDirectBookingForm);
+  document.getElementById("db-facility-select")?.addEventListener("change", populateDirectBookingSlots);
+
+  document.getElementById("direct-book-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const alertBox = document.getElementById("direct-book-alert");
+    const btn = document.getElementById("db-book-btn");
+    showAlert(alertBox, "");
+
+    const requestId = document.getElementById("db-request-select")?.value;
+    const facilityId = document.getElementById("db-facility-select")?.value;
+    const slotId = document.getElementById("db-slot-select")?.value;
+    if (!requestId || !facilityId || !slotId) {
+      showAlert(alertBox, "Please select an open crop request, verified facility, and available delivery slot.", "error");
+      return;
+    }
+
+    const reqObj = fState.requests.find((r) => r.request_id === requestId);
+    setButtonLoading(btn, true, "Booking...");
+    try {
+      const res = await apiRequest("/api/bookings", {
+        method: "POST",
+        body: {
+          request_id: requestId,
+          facility_id: facilityId,
+          slot_id: slotId,
+          quantity_tonnes: reqObj?.quantity_tonnes,
+        },
+      });
+      showAlert(alertBox, `Booking ${res.booking.booking_ref} reserved (${res.booking.slot_date} ${res.booking.slot_time})!`, "success");
+      showToast(`Booked ${res.booking.booking_ref}!`, "success");
+      await refreshFarmerOps();
+    } catch (err) {
+      showAlert(alertBox, err.message, "error");
+    } finally {
+      setButtonLoading(btn, false);
+    }
+  });
 
   document.getElementById("run-match-btn")?.addEventListener("click", async (e) => {
     const reqId = document.getElementById("match-request-select")?.value;

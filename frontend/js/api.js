@@ -55,7 +55,7 @@ export async function apiRequest(path, options = {}) {
     });
   } catch (networkErr) {
     throw new ApiError(
-      "Cannot reach the MangoFlow server. Make sure the Node.js Express backend is running on port 5000.",
+      "Cannot reach the AgriFlow server. Make sure the Node.js Express backend is running on port 5000.",
       0,
       "NETWORK_ERROR"
     );

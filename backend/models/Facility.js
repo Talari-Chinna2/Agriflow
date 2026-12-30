@@ -5,6 +5,7 @@ const chargesSchema = new mongoose.Schema(
     handling_per_tonne: { type: Number, default: 0, min: 0 },
     processing_per_tonne: { type: Number, default: 0, min: 0 },
     storage_per_tonne_per_day: { type: Number, default: 0, min: 0 },
+    mandi_rent_per_tonne: { type: Number, default: 200, min: 0 },
     other_per_tonne: { type: Number, default: 0, min: 0 },
   },
   { _id: false }

@@ -28,7 +28,7 @@ async function initAuthPage() {
     const alertBox = document.getElementById("auth-alert");
     showAlert(
       alertBox,
-      "Cannot reach the MangoFlow Flask API. Start it with: python backend/run.py",
+      "Cannot reach the AgriFlow server. Make sure the backend is running with: npm run dev",
       "error"
     );
   }
@@ -36,18 +36,6 @@ async function initAuthPage() {
   // LOGIN PAGE
   const loginForm = document.getElementById("login-form");
   if (loginForm) {
-    const demoBox = document.getElementById("demo-credentials-box");
-    if (demoBox) {
-      demoBox.classList.remove("hidden");
-      demoBox.querySelectorAll(".demo-cred-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.getElementById("email").value = btn.dataset.email;
-          document.getElementById("password").value = btn.dataset.password;
-          showToast(`Filled ${btn.dataset.role} login credentials.`, "info", 2200);
-        });
-      });
-    }
-
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const alertBox = document.getElementById("auth-alert");

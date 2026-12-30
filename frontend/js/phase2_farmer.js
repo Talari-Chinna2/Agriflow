@@ -192,6 +192,7 @@ function renderCropRequests() {
         await apiRequest(`/api/crop-requests/${id}`, { method: "DELETE" });
         showToast("Crop request cancelled.", "success");
         await refreshRequests();
+        window.dispatchEvent(new CustomEvent("mangoflow:requests-updated"));
       } catch (err) {
         showToast(err.message, "error");
         setButtonLoading(btn, false);
@@ -220,7 +221,8 @@ function renderFacilitiesDirectory() {
   grid.innerHTML = filtered
     .map((f) => {
       const ch = f.charges || {};
-      const estBase = Number(ch.handling_per_tonne || 0) + Number(ch.processing_per_tonne || 0) + Number(ch.other_per_tonne || 0);
+      const mandiRent = ch.mandi_rent_per_tonne ?? 200;
+      const estBase = Number(ch.handling_per_tonne || 0) + Number(ch.processing_per_tonne || 0) + Number(mandiRent) + Number(ch.other_per_tonne || 0);
       return `
       <div class="entity-card">
         <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
@@ -233,7 +235,7 @@ function renderFacilitiesDirectory() {
         <div class="entity-meta">
           <div><strong>Capacity:</strong> ${escapeHtml(f.available_capacity_tonnes)} / ${escapeHtml(f.total_capacity_tonnes)} t available</div>
           <div><strong>Avg Wait:</strong> ~${escapeHtml(f.avg_waiting_time_mins ?? 0)} mins · Hours: ${escapeHtml(f.operating_hours || "—")}</div>
-          <div><strong>Est. Charges:</strong> ₹${estBase}/t ${ch.storage_per_tonne_per_day ? `+ ₹${ch.storage_per_tonne_per_day}/t/day storage` : ""} <span style="font-size:0.75rem;color:var(--slate-500);">(estimate)</span></div>
+          <div><strong>Mandi Place Rent:</strong> ₹${escapeHtml(mandiRent)}/tonne · <strong>Total Est. Base:</strong> ₹${estBase}/t ${ch.storage_per_tonne_per_day ? `+ ₹${ch.storage_per_tonne_per_day}/t/day storage` : ""}</div>
           <div><strong>Location:</strong> ${escapeHtml(f.district || f.address)}</div>
           <div style="font-size:0.76rem;color:var(--slate-500);">Capacity updated: ${escapeHtml(formatDateTime(f.last_capacity_updated_at))}</div>
         </div>
@@ -375,8 +377,15 @@ export async function initFarmerPhase2() {
       );
       showToast("Crop availability request published!", "success");
       e.target.reset();
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const tomorrowIso = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      const hIn = document.getElementById("req-harvest-date");
+      const dIn = document.getElementById("req-delivery-date");
+      if (hIn) hIn.value = todayIso;
+      if (dIn) dIn.value = tomorrowIso;
       toggleMangoFields();
       await refreshRequests();
+      window.dispatchEvent(new CustomEvent("mangoflow:requests-updated"));
     } catch (err) {
       const details = err.details ? " " + Object.values(err.details).join(" ") : "";
       showAlert(alertBox, `${err.message}${details}`, "error");

@@ -105,22 +105,39 @@ async function startServer() {
   const port = parseInt(process.env.PORT || "5000", 10);
 
   const dbInfo = await connectDB();
-  console.log(`Connected to MongoDB: ${dbInfo.name} (${dbInfo.host}:${dbInfo.port}) [transactions=${dbInfo.transactionsSupported ? "ACID replica-set" : "atomic conditional updates"}]`);
+  console.log(`Connected to MongoDB (${dbInfo.target}): ${dbInfo.name} (${dbInfo.host}:${dbInfo.port}) [transactions=${dbInfo.transactionsSupported ? "ACID replica-set" : "atomic conditional updates"}]`);
 
   const app = createApp();
   const server = http.createServer(app);
   attachSocketIO(server);
 
+  server.on("error", (err) => {
+    if (err.code === "EADDRINUSE") {
+      console.error(`Port ${port} is already in use. Stop the other server or change PORT in backend/.env.`);
+    } else {
+      console.error("HTTP server error:", err);
+    }
+    process.exit(1);
+  });
+
   server.listen(port, host, () => {
-    console.log(`MangoFlow (AgriFlow) running at http://${host}:${port} [Node/Express + MongoDB + Socket.IO]`);
+    console.log(`AgriFlow running at http://${host}:${port} [Node/Express + MongoDB + Socket.IO]`);
     console.log("Press Ctrl+C to stop.");
   });
   return { server, app };
 }
 
+process.on("unhandledRejection", (reason) => {
+  console.error("[AgriFlow] Unhandled promise rejection:", reason);
+});
+
+process.on("uncaughtException", (err) => {
+  console.error("[AgriFlow] Uncaught exception:", err);
+});
+
 if (require.main === module) {
   startServer().catch((err) => {
-    console.error("Failed to start MangoFlow server:", err);
+    console.error("Failed to start AgriFlow server:", err);
     process.exit(1);
   });
 }
